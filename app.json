@@ -3,7 +3,7 @@
     "name": "Healzo",
     "slug": "healzo",
     "scheme": "healzo",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -11,13 +11,19 @@
     "primaryColor": "#0E8F88",
     "owner": "endosurgerys-team",
     "description": "Healzo helps families build healthy screen habits: kind daily limits, screen-free activities, gardening, rewards and streaks.",
-    "runtimeVersion": { "policy": "appVersion" },
-    "updates": { "url": "https://u.expo.dev/0031b1e7-12c4-4ccd-b220-724c6db142f0" },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/0031b1e7-12c4-4ccd-b220-724c6db142f0"
+    },
     "ios": {
       "bundleIdentifier": "com.healzo.app",
       "buildNumber": "1",
       "supportsTablet": true,
-      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.healzo.app",
@@ -28,7 +34,9 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "permissions": ["android.permission.POST_NOTIFICATIONS"],
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS"
+      ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.ACCESS_FINE_LOCATION",
@@ -37,13 +45,36 @@
       ],
       "predictiveBackGestureEnabled": false
     },
-    "web": { "favicon": "./assets/favicon.png", "bundler": "metro" },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
     "plugins": [
       "expo-router",
-      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 160, "resizeMode": "contain", "backgroundColor": "#12324A" }],
-      ["expo-notifications", { "color": "#0E8F88" }]
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#12324A"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0E8F88"
+        }
+      ]
     ],
-    "experiments": { "typedRoutes": true },
-    "extra": { "eas": { "projectId": "0031b1e7-12c4-4ccd-b220-724c6db142f0" }, "router": {} }
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "0031b1e7-12c4-4ccd-b220-724c6db142f0"
+      },
+      "router": {}
+    }
   }
 }

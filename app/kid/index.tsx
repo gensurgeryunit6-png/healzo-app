@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ring } from '../../components/charts';
+import { JoinLink } from '../../components/JoinLink';
 import { Button, success, tap } from '../../components/ui';
 import { useTick } from '../../components/useTick';
 import { activitiesForAge, ageFromBirthYear, catInfo, gardenStage } from '../../lib/content';
@@ -158,6 +159,7 @@ export default function ChildToday() {
         ) : null}
 
         <Button title="More fun ideas" variant="secondary" icon="rocket-outline" onPress={() => router.push('/kid/activities')} style={{ marginTop: 12 }} />
+        <JoinLink label="Got a new code? Enter it here" />
       </View>
     </ScrollView>
   );

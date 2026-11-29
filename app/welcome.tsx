@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { JoinLink } from '../components/JoinLink';
 import { Logo } from '../components/Logo';
 import { Button, Field, Notice, tap } from '../components/ui';
 import { createFamily, friendlyError, joinAsChild, joinAsParent } from '../lib/family';
@@ -54,9 +55,8 @@ export default function Welcome() {
               onPress={() => setStep('parent-new')}
             />
             <Choice emoji="🧒" title="I’m a child" text="Join with the code your parent gives you" onPress={() => setStep('child')} />
-            <Pressable onPress={() => setStep('parent-join')} style={{ alignSelf: 'center', padding: 14 }}>
-              <Text style={s.linkLight}>Joining as a second parent? Use a family code</Text>
-            </Pressable>
+            <JoinLink light label="Have a code? Enter it here" />
+            <Text style={s.codeHint}>For children joining a parent, or a second parent joining a family</Text>
           </>
         ) : (
           <View style={s.sheet}>
@@ -122,6 +122,7 @@ const s = StyleSheet.create({
   choice: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.white, borderRadius: R.xl, padding: 18, marginTop: 12 },
   choiceTitle: { fontSize: 18, fontWeight: '900', color: C.ink },
   choiceText: { fontSize: 13, color: C.muted, marginTop: 3 },
+  codeHint: { color: '#86A6B4', fontSize: 12, textAlign: 'center', marginTop: 8 },
   linkLight: { color: C.mint, fontWeight: '700', fontSize: 13.5, textAlign: 'center' },
   sheet: { backgroundColor: C.white, borderRadius: R.xl, padding: 20, marginTop: 30 },
   back: { width: 38, height: 38, borderRadius: 19, backgroundColor: C.paper, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },

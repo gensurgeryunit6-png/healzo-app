@@ -25,11 +25,11 @@ export default function More() {
 
       <Section title="Invite another parent" />
       <Card>
-        <Text style={s.text}>Share this family code with your partner or a grandparent. They choose “Joining as a second parent?” when opening Healzo.</Text>
+        <Text style={s.text}>Share this family code with your partner or a grandparent. They open Healzo, tap “Have a code? Enter it here” and type it in.</Text>
         <View style={s.codeRow}>
           <Text style={s.code}>{st.family?.parent_code ?? '······'}</Text>
           <Pressable
-            onPress={() => Share.share({ message: `Join our family on Healzo! Open the app, tap “Joining as a second parent?” and enter: ${st.family?.parent_code}` }).catch(() => {})}
+            onPress={() => Share.share({ message: `Join our family on Healzo! Tap this link on your phone: healzo://join?code=${st.family?.parent_code}\n\nOr open Healzo, tap “Have a code? Enter it here” and type: ${st.family?.parent_code}` }).catch(() => {})}
             style={s.share}
           >
             <Ionicons name="share-social-outline" size={18} color={C.navy} />
@@ -47,6 +47,7 @@ export default function More() {
 
       <Section title="About" />
       <View style={s.list}>
+        <Item icon="key-outline" label="Enter a join code" onPress={() => router.push('/join')} />
         <Item icon="shield-checkmark-outline" label="Privacy" onPress={() => router.push('/privacy')} />
         <Item
           icon="log-out-outline"

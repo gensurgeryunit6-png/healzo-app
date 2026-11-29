@@ -178,15 +178,20 @@ begin
   return code;
 end $$;
 
+create or replace function public.hz_check_parent_code(p_code text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from hz_families where parent_code = upper(trim(p_code)));
+$$;
+
 create or replace function public.hz_leave_family()
 returns void language sql security definer set search_path = public as $$
   delete from hz_members where user_id = auth.uid();
 $$;
 
 revoke all on function public.hz_create_family(text,text), public.hz_join_as_parent(text,text),
-  public.hz_join_as_child(text), public.hz_new_child_code(uuid), public.hz_leave_family() from public, anon;
+  public.hz_join_as_child(text), public.hz_new_child_code(uuid), public.hz_leave_family(), public.hz_check_parent_code(text) from public, anon;
 grant execute on function public.hz_create_family(text,text), public.hz_join_as_parent(text,text),
-  public.hz_join_as_child(text), public.hz_new_child_code(uuid), public.hz_leave_family() to authenticated;
+  public.hz_join_as_child(text), public.hz_new_child_code(uuid), public.hz_leave_family(), public.hz_check_parent_code(text) to authenticated;
 
 -- ───────────────────────── row level security ─────────────────────────
 alter table public.hz_families      enable row level security;

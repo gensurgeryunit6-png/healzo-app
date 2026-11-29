@@ -70,7 +70,7 @@ export default function ChildDetail() {
 
   const shareCode = () =>
     Share.share({
-      message: `Hi ${child.name}! Open the Healzo app, tap “I’m a child” and enter this code: ${child.join_code}`,
+      message: `Hi ${child.name}! Install Healzo, then tap this link: healzo://join?code=${child.join_code}\n\nOr open Healzo, tap “Have a code? Enter it here” and type: ${child.join_code}`,
     }).catch(() => {});
 
   return (
@@ -110,7 +110,7 @@ export default function ChildDetail() {
 
         <Section title="Link their device" />
         <Card>
-          <Text style={s.cardText}>On {child.name}’s phone or tablet, install Healzo, tap “I’m a child” and enter:</Text>
+          <Text style={s.cardText}>On {child.name}’s phone or tablet, install Healzo, tap “Have a code? Enter it here” (or “I’m a child”) and type:</Text>
           <Pressable
             onPress={async () => {
               await Clipboard.setStringAsync(child.join_code);

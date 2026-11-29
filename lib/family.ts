@@ -125,6 +125,31 @@ export async function joinAsChild(code: string) {
   await q(supabase.rpc('hz_join_as_child', { p_code: code.trim().toUpperCase() }));
   await load();
 }
+/**
+ * Join with any 6-letter code. Tries a child code first, then a parent (family) code.
+ * Returns 'child' | 'parent', or 'need-name' when it's a parent code and no name was given.
+ */
+export async function joinWithCode(code: string, parentName?: string): Promise<'child' | 'parent' | 'need-name'> {
+  await ensureAuth();
+  const c = code.trim().toUpperCase();
+  const asChild = await supabase.rpc('hz_join_as_child', { p_code: c });
+  if (!asChild.error) {
+    await load();
+    return 'child';
+  }
+  if (!/invalid code/i.test(asChild.error.message)) throw asChild.error;
+  if (!parentName || !parentName.trim()) {
+    // Check it's a real family code before asking for a name
+    const { data, error } = await supabase.rpc('hz_check_parent_code', { p_code: c });
+    if (error && !/function .* does not exist|Could not find/i.test(error.message)) throw error;
+    if (!error && data !== true) throw new Error('invalid code');
+    return 'need-name';
+  }
+  await q(supabase.rpc('hz_join_as_parent', { p_code: c, p_name: parentName }));
+  await load();
+  return 'parent';
+}
+
 export async function leaveFamily() {
   try {
     await supabase.rpc('hz_leave_family');

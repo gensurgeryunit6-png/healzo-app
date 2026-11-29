@@ -26,6 +26,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.paper } }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="welcome" />
+        <Stack.Screen name="join" />
         <Stack.Screen name="parent" />
         <Stack.Screen name="kid" />
         <Stack.Screen name="add-child" options={{ presentation: 'modal' }} />
