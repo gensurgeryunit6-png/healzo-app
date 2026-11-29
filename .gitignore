@@ -7,3 +7,4 @@ ios/
 *.jks
 *.keystore
 .env*
+node_modules
