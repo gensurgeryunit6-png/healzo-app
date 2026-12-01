@@ -1,0 +1,10 @@
+name: Publish app update
+
+jobs:
+  publish_update:
+    name: Publish update to installed apps
+    type: update
+    params:
+      channel: preview
+      platform: android
+      message: Easier code entry
