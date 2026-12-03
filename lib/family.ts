@@ -53,8 +53,10 @@ export function useFamily() {
 export function friendlyError(e: any): string {
   const m = String(e?.message ?? e ?? '');
   if (/anonymous sign-ins are disabled/i.test(m)) return 'Sign-in is not enabled on the server yet. Ask the Healzo admin to enable anonymous sign-ins in Supabase.';
-  if (/invalid code/i.test(m)) return 'That code didn’t work. Check the letters and try again.';
+  if (/invalid code/i.test(m)) return 'That code didn’t work. Check it with the parent who sent it, or ask them for a new one (in Healzo: tap the child → New code).';
   if (/already in a family/i.test(m)) return 'This phone is already linked to a family.';
+  if (/parents only/i.test(m)) return 'Only a parent can do this.';
+  if (/child not found/i.test(m)) return 'That child is no longer in this family.';
   if (/Failed to fetch|Network|network request failed|fetch/i.test(m)) return 'No internet connection. Please check and try again.';
   if (/relation .* does not exist|function .* does not exist|Could not find/i.test(m)) return 'The Healzo server isn’t set up yet. Ask the admin to run the database setup.';
   return m || 'Something went wrong. Please try again.';
@@ -150,6 +152,48 @@ export async function joinWithCode(code: string, parentName?: string): Promise<'
   return 'parent';
 }
 
+// ───────── invites ─────────
+export const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.healzo.app';
+export const PRIVACY_URL = 'https://gensurgeryunit6-png.github.io/healzo-app/privacy/';
+/** Show a 6-letter code as "ABC 123" so it is easy to read aloud. */
+export function spacedCode(code?: string | null) {
+  return code ? `${code.slice(0, 3)} ${code.slice(3)}` : '··· ···';
+}
+export function parentInviteMessage(code: string, family?: string) {
+  return (
+    `Join ${family ?? 'our family'} on Healzo as a parent.\n\n` +
+    `1. Install Healzo: ${PLAY_URL}\n` +
+    `2. Tap this link to join: healzo://join?code=${code}\n\n` +
+    `Or open Healzo, tap “Have a code?” and type ${spacedCode(code)}`
+  );
+}
+export function childInviteMessage(code: string, name: string) {
+  return (
+    `Hi ${name}! Let’s set up Healzo on your phone.\n\n` +
+    `1. Install Healzo: ${PLAY_URL}\n` +
+    `2. Tap this link: healzo://join?code=${code}\n\n` +
+    `Or open Healzo, tap “Have a code?” and type ${spacedCode(code)}`
+  );
+}
+
+// ───────── leaving and deleting ─────────
+async function resetLocal() {
+  // The account is already gone on the server, so only clear this phone's session.
+  await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+  set({ member: null, family: null, children: [], sessions: [], logs: [], rewards: [], redemptions: [], userId: null });
+  await load();
+}
+/** Parent only: permanently deletes the whole family, every child, all logs, kit orders and every phone's account. */
+export async function deleteFamily() {
+  await q(supabase.rpc('hz_delete_family'));
+  await resetLocal();
+}
+/** Deletes only this phone's account (and its kit orders). Family data stays for the others. */
+export async function deleteMyAccount() {
+  await q(supabase.rpc('hz_delete_my_account'));
+  await resetLocal();
+}
+
 export async function leaveFamily() {
   try {
     await supabase.rpc('hz_leave_family');
@@ -171,8 +215,14 @@ export async function updateChild(id: string, patch: Partial<Pick<Child, 'name' 
   set({ children: state.children.map(c => (c.id === id ? { ...c, ...patch } : c)) });
 }
 export async function deleteChild(id: string) {
-  await q(supabase.from('hz_children').delete().eq('id', id) as any);
-  set({ children: state.children.filter(c => c.id !== id) });
+  // Deletes the child's records and signs out the child's linked phone.
+  await q(supabase.rpc('hz_remove_child', { p_child: id }));
+  set({
+    children: state.children.filter(c => c.id !== id),
+    sessions: state.sessions.filter(x => x.child_id !== id),
+    logs: state.logs.filter(x => x.child_id !== id),
+    redemptions: state.redemptions.filter(x => x.child_id !== id),
+  });
 }
 export async function newChildCode(id: string) {
   const code = await q<string>(supabase.rpc('hz_new_child_code', { p_child: id }) as any);

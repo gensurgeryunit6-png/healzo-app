@@ -10,6 +10,8 @@ import { useTick } from '../../components/useTick';
 import { ageFromBirthYear, bandFor, BADGES } from '../../lib/content';
 import {
   addManualMinutes,
+  childInviteMessage,
+  spacedCode,
   deleteChild,
   deleteSession,
   friendlyError,
@@ -69,9 +71,7 @@ export default function ChildDetail() {
   };
 
   const shareCode = () =>
-    Share.share({
-      message: `Hi ${child.name}! Install Healzo, then tap this link: healzo://join?code=${child.join_code}\n\nOr open Healzo, tap “Have a code? Enter it here” and type: ${child.join_code}`,
-    }).catch(() => {});
+    Share.share({ message: childInviteMessage(child.join_code, child.name) }).catch(() => {});
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.paper }} contentContainerStyle={{ paddingBottom: insets.bottom + 30 }}>
@@ -110,7 +110,7 @@ export default function ChildDetail() {
 
         <Section title="Link their device" />
         <Card>
-          <Text style={s.cardText}>On {child.name}’s phone or tablet, install Healzo, tap “Have a code? Enter it here” (or “I’m a child”) and type:</Text>
+          <Text style={s.cardText}>Send {child.name}’s phone the invite: it has the install link and a tap-to-join link. Or on their phone, open Healzo, tap “Have a code?” and type:</Text>
           <Pressable
             onPress={async () => {
               await Clipboard.setStringAsync(child.join_code);
@@ -119,11 +119,11 @@ export default function ChildDetail() {
             }}
             style={s.codeBox}
           >
-            <Text style={s.code}>{child.join_code}</Text>
+            <Text style={s.code}>{spacedCode(child.join_code)}</Text>
             <Text style={s.copy}>{copied ? 'Copied ✓' : 'Tap to copy'}</Text>
           </Pressable>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button title="Share code" variant="secondary" icon="share-social-outline" onPress={shareCode} style={{ flex: 1 }} small />
+            <Button title="Send invite" icon="share-social-outline" onPress={shareCode} style={{ flex: 1 }} small />
             <Button
               title="New code"
               variant="ghost"
@@ -227,7 +227,7 @@ export default function ChildDetail() {
           icon="trash-outline"
           style={{ marginTop: 24 }}
           onPress={() =>
-            Alert.alert(`Remove ${child.name}?`, 'All their screen time, activities and rewards will be deleted. This cannot be undone.', [
+            Alert.alert(`Remove ${child.name}?`, `All of ${child.name}’s screen time, activities, points and rewards are deleted, and their phone is signed out. This can’t be undone.`, [
               { text: 'Cancel', style: 'cancel' },
               {
                 text: 'Remove',

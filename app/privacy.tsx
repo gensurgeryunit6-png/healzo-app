@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { PRIVACY_URL } from '../lib/family';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C } from '../lib/theme';
 
@@ -24,7 +25,11 @@ export default function Privacy() {
         <H>Shop orders</H>
         <P>When you order a kit we store your name, phone number and delivery address to deliver it and call you to confirm.</P>
         <H>Your control</H>
-        <P>Parents can remove a child (deleting their records) at any time. To delete your whole family’s data, contact the Healzo team with your family code.</P>
+        <P>Parents can remove a child at any time (open the child → Remove). In More → Your data, you can delete just this phone’s account, or delete your whole family and all its data for good. If you no longer have the app, the full privacy policy explains how to ask us to delete your data.</P>
+        <Pressable onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} style={s.link} accessibilityRole="link">
+          <Ionicons name="open-outline" size={16} color={C.teal} />
+          <Text style={s.linkText}>Read the full privacy policy</Text>
+        </Pressable>
       </ScrollView>
     </View>
   );
@@ -38,5 +43,7 @@ const s = StyleSheet.create({
   back: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.paper, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 19, fontWeight: '900', color: C.ink },
   h: { fontSize: 16, fontWeight: '800', color: C.ink, marginTop: 18, marginBottom: 4 },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16 },
+  linkText: { color: C.teal, fontWeight: '800', fontSize: 15 },
   p: { fontSize: 14.5, color: '#3E5464', lineHeight: 22 },
 });
