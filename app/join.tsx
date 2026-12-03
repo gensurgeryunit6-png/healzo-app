@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -30,6 +31,21 @@ export default function Join() {
   const linked = st.member;
   const linkedChild = linked?.role === 'child' ? st.children.find(c => c.id === linked.child_id) : null;
 
+  const paste = async () => {
+    try {
+      const t = clean(await Clipboard.getStringAsync());
+      if (t.length === 6) {
+        setCode(t);
+        setNeedName(false);
+        setErr(null);
+      } else {
+        setErr('No code found on the clipboard. Copy the 6-letter code from the invite first, or type it in.');
+      }
+    } catch {
+      setErr('Couldn’t read the clipboard. Please type the code instead.');
+    }
+  };
+
   const submit = async () => {
     setErr(null);
     setBusy(true);
@@ -57,7 +73,7 @@ export default function Join() {
         </Pressable>
 
         <Text style={s.title}>Enter your code</Text>
-        <Text style={s.lead}>Type the 6-letter code from a parent’s Healzo app.</Text>
+        <Text style={s.lead}>Type or paste the 6-letter code from a parent’s Healzo invite. Capitals and spaces don’t matter.</Text>
 
         <View style={s.card}>
           <TextInput
@@ -72,10 +88,16 @@ export default function Join() {
             autoCapitalize="characters"
             autoCorrect={false}
             autoFocus={!params.code}
-            maxLength={6}
+            maxLength={8}
             style={s.codeInput}
             accessibilityLabel="Six letter code"
           />
+          {code.length !== 6 ? (
+            <Pressable onPress={paste} style={s.paste} accessibilityRole="button">
+              <Ionicons name="clipboard-outline" size={17} color={C.teal} />
+              <Text style={s.pasteText}>Paste code</Text>
+            </Pressable>
+          ) : null}
 
           {needName ? (
             <>
@@ -111,9 +133,9 @@ export default function Join() {
 
         <View style={s.help}>
           <Text style={s.helpTitle}>Where do I find a code?</Text>
-          <Help n="1" text="Children: on the parent’s phone, open Healzo → Family → tap the child → “Link their device”." />
-          <Help n="2" text="Second parent: on the first parent’s phone, open Healzo → More → “Invite another parent”." />
-          <Help n="3" text="Parents can tap “Share code” to send it on WhatsApp — tapping the link opens Healzo with the code filled in." />
+          <Help n="1" text="Children: on the parent’s phone, open Healzo → Family → tap the child → “Send invite”." />
+          <Help n="2" text="Second parent: on the first parent’s phone, open Healzo → More → “Send invite”." />
+          <Help n="3" text="The invite can go by WhatsApp or SMS. Tapping its join link opens Healzo with the code already filled in." />
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -143,6 +165,8 @@ const s = StyleSheet.create({
   codeInput: { fontSize: 34, fontWeight: '900', letterSpacing: 8, textAlign: 'center', color: C.navy, borderWidth: 2, borderColor: C.line, borderRadius: R.lg, paddingVertical: 14, backgroundColor: C.mintSoft },
   help: { backgroundColor: '#ffffff10', borderRadius: R.lg, padding: 16, marginTop: 20 },
   helpTitle: { color: C.white, fontWeight: '800', fontSize: 15 },
+  paste: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 10, paddingVertical: 8 },
+  pasteText: { color: C.teal, fontWeight: '800', fontSize: 14 },
   helpText: { flex: 1, color: '#CFE2EA', fontSize: 13.5, lineHeight: 19 },
   num: { width: 22, height: 22, borderRadius: 11, backgroundColor: C.mint, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   numText: { color: C.navy, fontWeight: '900', fontSize: 12 },
